@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPL Ball-by-Ball Analytics Dashboard (2008–2026)</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="badge">2008 – 2026</span>
+        <h2>IPL Analytics</h2>
+        <p>Ball-by-Ball Explorer</p>
+      </div>
+
+      <div class="filter-group">
+        <label for="seasonFilter">Season</label>
+        <select id="seasonFilter">
+          <option value="ALL">All Seasons (2008–2026)</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="teamFilter">Franchise</label>
+        <select id="teamFilter">
+          <option value="ALL">All Teams</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="cityFilter">City</label>
+        <select id="cityFilter">
+          <option value="ALL">All Cities</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="venueFilter">Venue</label>
+        <select id="venueFilter">
+          <option value="ALL">All Venues</option>
+        </select>
+      </div>
+
+      <button id="resetBtn" class="btn-reset">Reset Filters</button>
+
+      <nav class="nav-tabs">
+        <button class="tab-btn active" data-tab="overview">Overview & Trends</button>
+        <button class="tab-btn" data-tab="teams">Team Performance</button>
+        <button class="tab-btn" data-tab="batting">Batting Analytics</button>
+        <button class="tab-btn" data-tab="bowling">Bowling Analytics</button>
+        <button class="tab-btn" data-tab="city-venue">City & Venue Analytics</button>
+        <button class="tab-btn" data-tab="toss-dist">Toss & Match Outcome</button>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Matches Played</span>
+          <strong class="kpi-value" id="kpiMatches">—</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Total Runs</span>
+          <strong class="kpi-value" id="kpiRuns">—</strong>
+          <small class="kpi-sub" id="kpiAvgRuns">—</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Bowler Wickets</span>
+          <strong class="kpi-value" id="kpiWickets">—</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Boundaries (4s + 6s)</span>
+          <strong class="kpi-value" id="kpiBoundaries">—</strong>
+          <small class="kpi-sub" id="kpiSplit">—</small>
+        </div>
+      </section>
+
+      <section class="tab-panel active" id="tab-overview">
+        <div class="insight-box">
+          <h4>Key Insights — Overview & Trends</h4>
+          <ul id="insightOverview"></ul>
+        </div>
+        <div class="chart-grid">
+          <div class="chart-card wide">
+            <h3>Season-by-Season Total Runs</h3>
+            <div id="seasonRunsPlot" class="plot-box"></div>
+          </div>
+          <div class="chart-card wide">
+            <h3>Season-by-Season Boundaries (4s + 6s)</h3>
+            <div id="seasonBoundPlot" class="plot-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-teams">
+        <div class="insight-box">
+          <h4>Key Insights — Team Performance</h4>
+          <ul id="insightTeams"></ul>
+        </div>
+        <div class="chart-grid">
+          <div class="chart-card">
+            <h3>Matches Played vs Wins</h3>
+            <div id="teamPlayedWinPlot" class="plot-box"></div>
+          </div>
+          <div class="chart-card">
+            <h3>Team Win Percentage (%)</h3>
+            <div id="teamWinPctPlot" class="plot-box"></div>
+          </div>
+          <div class="chart-card wide">
+            <div class="table-header">
+              <h3>Franchise Leaderboard</h3>
+              <input type="text" id="teamSearch" placeholder="Search team..." />
+            </div>
+            <div class="table-wrap">
+              <table id="teamTable">
+                <thead>
+                  <tr>
+                    <th>Team</th>
+                    <th>Played</th>
+                    <th>Wins</th>
+                    <th>Win %</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-batting">
+        <div class="insight-box">
+          <h4>Key Insights — Batting Analytics</h4>
+          <ul id="insightBatting"></ul>
+        </div>
+        <div class="chart-grid">
+          <div class="chart-card">
+            <h3>Top 10 Run Scorers</h3>
+            <div id="topRunsPlot" class="plot-box"></div>
+          </div>
+          <div class="chart-card">
+            <h3>Top 10 Boundary Hitters (4s vs 6s)</h3>
+            <div id="boundarySplitPlot" class="plot-box"></div>
+          </div>
+          <div class="chart-card wide">
+            <div class="table-header">
+              <h3>Specific Batter Deep-Dive</h3>
+              <select id="batterSelect" class="inline-select">
+                <option value="ALL">Top Run Scorer (Default)</option>
+              </select>
+            </div>
+            <div class="player-stats-strip">
+              <div class="stat-pill"><span>Matches</span><strong id="batStatInnings">—</strong></div>
+              <div class="stat-pill"><span>Runs</span><strong id="batStatRuns">—</strong></div>
+              <div class="stat-pill"><span>Balls Faced</span><strong id="batStatBalls">—</strong></div>
+              <div class="stat-pill"><span>Strike Rate</span><strong id="batStatSR">—</strong></div>
+              <div class="stat-pill"><span>4s / 6s</span><strong id="batStatBounds">—</strong></div>
+              <div class="stat-pill"><span>Boundary Run %</span><strong id="batStatPct">—</strong></div>
+            </div>
+            <div id="batterSeasonPlot" class="plot-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-bowling">
+        <div class="insight-box">
+          <h4>Key Insights — Bowling Analytics</h4>
+          <ul id="insightBowling"></ul>
+        </div>
+        <div class="chart-grid">
+          <div class="chart-card">
+            <h3>Top 10 Wicket Takers</h3>
+            <div id="topWicketsPlot" class="plot-box"></div>
+          </div>
+          <div class="chart-card">
+            <h3>Top 10 Bowlers by Boundaries Conceded</h3>
+            <div id="bowlerBoundPlot" class="plot-box"></div>
+          </div>
+          <div class="chart-card wide">
+            <div class="table-header">
+              <h3>Specific Bowler Deep-Dive</h3>
+              <select id="bowlerSelect" class="inline-select">
+                <option value="ALL">Top Wicket Taker (Default)</option>
+              </select>
+            </div>
+            <div class="player-stats-strip">
+              <div class="stat-pill"><span>Matches</span><strong id="bowlStatMatches">—</strong></div>
+              <div class="stat-pill"><span>Wickets</span><strong id="bowlStatWickets">—</strong></div>
+              <div class="stat-pill"><span>Balls Bowled</span><strong id="bowlStatBalls">—</strong></div>
+              <div class="stat-pill"><span>Runs Conceded</span><strong id="bowlStatRuns">—</strong></div>
+              <div class="stat-pill"><span>Economy</span><strong id="bowlStatEcon">—</strong></div>
+              <div class="stat-pill"><span>Bowling SR</span><strong id="bowlStatSR">—</strong></div>
+            </div>
+            <div id="bowlerSeasonPlot" class="plot-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-city-venue">
+        <div class="insight-box">
+          <h4>Key Insights — City & Venue Analysis</h4>
+          <ul id="insightCityVenue"></ul>
+        </div>
+        <div class="chart-grid">
+          <div class="chart-card">
+            <h3>Most Hosted Cities (Matches)</h3>
+            <div id="cityMatchesPlot" class="plot-box"></div>
+          </div>
+          <div class="chart-card">
+            <h3>Average Runs per Match by City</h3>
+            <div id="cityAvgRunsPlot" class="plot-box"></div>
+          </div>
+          <div class="chart-card">
+            <h3>Most Hosted Venues (Matches)</h3>
+            <div id="venueMatchesPlot" class="plot-box"></div>
+          </div>
+          <div class="chart-card">
+            <h3>Average Runs per Match by Venue</h3>
+            <div id="venueAvgRunsPlot" class="plot-box"></div>
+          </div>
+          <div class="chart-card wide">
+            <div class="table-header">
+              <h3>City Breakdown Table</h3>
+              <input type="text" id="citySearch" placeholder="Search city..." />
+            </div>
+            <div class="table-wrap">
+              <table id="cityTable">
+                <thead>
+                  <tr>
+                    <th>City</th>
+                    <th>Matches</th>
+                    <th>Total Runs</th>
+                    <th>Avg Runs / Match</th>
+                    <th>Boundaries</th>
+                    <th>Wickets</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="chart-card wide">
+            <div class="table-header">
+              <h3>Venue Breakdown Table</h3>
+              <input type="text" id="venueSearch" placeholder="Search stadium / venue..." />
+            </div>
+            <div class="table-wrap">
+              <table id="venueTable">
+                <thead>
+                  <tr>
+                    <th>Venue</th>
+                    <th>City</th>
+                    <th>Matches</th>
+                    <th>Total Runs</th>
+                    <th>Avg Runs / Match</th>
+                    <th>Boundaries</th>
+                    <th>Wickets</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-toss-dist">
+        <div class="insight-box">
+          <h4>Key Insights — Toss / Match Outcome & Runs Distribution</h4>
+          <ul id="insightTossDist"></ul>
+        </div>
+        <div class="chart-grid">
+          <div class="chart-card">
+            <h3>Toss / Match Outcome Split</h3>
+            <div id="tossOutcomePlot" class="plot-box"></div>
+          </div>
+          <div class="chart-card">
+            <h3>Win % by Decision / Outcome</h3>
+            <div id="tossDecisionPlot" class="plot-box"></div>
+          </div>
+          <div class="chart-card wide">
+            <h3>Per-Match Combined Runs Distribution</h3>
+            <div id="runsDistPlot" class="plot-box"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
